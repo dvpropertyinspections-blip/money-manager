@@ -1,0 +1,18 @@
+# Money manager: https for the app in Docker on port 9454. Home network only, not Tailscale and never the internet.
+# Put this in /etc/caddy/apps.d/ (or in your Caddyfile), change the address range to yours, and run: sudo systemctl reload caddy
+https://:8455 {
+	tls internal {
+		on_demand
+	}
+	@away not remote_ip 127.0.0.1/8 ::1 192.168.1.0/24 fd00:aaaa::/64 fe80::/10
+	abort @away
+	request_body {
+		max_size 70MB
+	}
+	header -Server
+	encode gzip
+	reverse_proxy 127.0.0.1:9454 {
+		header_up X-Real-IP {remote_host}
+		header_up X-Forwarded-Proto https
+	}
+}

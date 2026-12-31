@@ -1,0 +1,32 @@
+name: money-manager
+services:
+  app:
+    build: .
+    image: money-manager:local
+    restart: unless-stopped        # also after a reboot
+    init: true
+    user: "${APP_UID:-1000}:${APP_GID:-1000}"
+    ports:
+      - "${BIND:-127.0.0.1}:${PORT:-9454}:8000"   # only this computer; a web server in front of it adds https
+    volumes:
+      - "${DATA_DIR:?set DATA_DIR in .env}:/data"
+      - "${BACKUP_DIR:?set BACKUP_DIR in .env}:/backups"
+      - "${GEMINI_KEY_FILE:-/dev/null}:/run/secrets/gemini:ro"
+    environment:
+      ADDRESS: "${ADDRESS:-http://localhost:9454}"
+      BEHIND_PROXY: "${BEHIND_PROXY:-0}"
+      BACKUP_AT: "${BACKUP_AT:-02:15}"
+      KEEP_DAYS: "${KEEP_DAYS:-30}"
+      AI_REQUESTS_A_DAY: "${AI_REQUESTS_A_DAY:-300}"
+      AI_MODELS: "${AI_MODELS:-}"
+      TZ: "${TZ:-America/Edmonton}"
+    read_only: true
+    tmpfs: ["/tmp:size=64m"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 768m
+    pids_limit: 400
+    stop_grace_period: 15s
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "3"}

@@ -1,0 +1,28 @@
+# secrets and settings of this server
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*secret*
+*gemini-key*
+
+# records, receipts, backups
+data/
+backups/
+receipts/
+before-restore-*/
+*.db
+*.db-*
+*.sqlite*
+*-backup-*.json
+*.csv
+
+# the rest
+*.log
+logs/
+__pycache__/
+*.pyc
+node_modules/
+*.zip
+app.before/
